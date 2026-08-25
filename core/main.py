@@ -5,6 +5,8 @@ from core.auth.jwtauth import get_authenticated_user
 from core.costs.routes import router as costs_router
 from core.user.model import UserModel
 from core.user.routes import router as auth_router
+from core.app.language import get_language
+from core.app.translator import translate
 
 tags_metada=[
     {
@@ -33,7 +35,11 @@ app = FastAPI(
 app.include_router(auth_router)
 app.include_router(costs_router)
 
-
+@app.get("/language")
+def get_selected_language(language: str = Depends(get_language)):
+    return {
+        "language": language
+    }
 @app.get("/private")
 def private_route(current_user: UserModel = Depends(get_authenticated_user)):
     return {"message": f"Hello {current_user.username}, this is a private route."}
